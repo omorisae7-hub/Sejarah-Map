@@ -1,0 +1,35 @@
+{
+  "title": "Sejarah Nusantara",
+  "fps": 30,
+  "durationSec": 5,
+  "basemap": "basemap/land.geojson",
+  "beats": [
+    {
+      "start": 0,
+      "end": 5,
+      "mode": "map",
+      "year": "1511",
+      "title": "Jalur Rempah",
+      "camera": {
+        "center": [
+          115,
+          -2
+        ],
+        "zoom": 4
+      },
+      "routes": [
+        {
+          "from": [
+            106.8,
+            -6.2
+          ],
+          "to": [
+            128.1,
+            -3.7
+          ],
+          "kind": "ship"
+        }
+      ]
+    }
+  ]
+}

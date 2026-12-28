@@ -1,0 +1,67 @@
+export type LonLat = [number, number];
+export type Highlight = {
+  match: string[];
+  by?: "NAME" | "SUBJECTO" | "PARTOF";
+  fill: string;
+  label?: string;
+  labelAt?: LonLat;
+  labelSize?: number;
+  flag?: string;
+  t?: number;
+  pulse?: boolean;
+};
+export type Route = {
+  from: LonLat;
+  to: LonLat;
+  via?: LonLat;
+  kind: "attack" | "ship" | "trade" | "march" | "line";
+  color?: string;
+  t0?: number;
+  t1?: number;
+  label?: string;
+  sailFlag?: string;
+  count?: number;
+  roundelFlag?: string;
+  roundelSize?: number;
+  roundelCount?: number;
+};
+export type Pin = {
+  at: LonLat;
+  label?: string;
+  t?: number;
+  size?: number;
+  labelSide?: "left" | "right" | "top" | "bottom";
+};
+export type Camera = { center: LonLat; zoom: number; move?: number; drift?: number; shake?: number };
+export type Beat = {
+  start: number;
+  end: number;
+  mode?: "map" | "card";
+  camera?: Camera;
+  highlights?: Highlight[];
+  routes?: Route[];
+  pins?: Pin[];
+  year?: string;
+  title?: string;
+  subtitle?: string;
+  callout?: { text: string; at?: LonLat; x?: number; y?: number; t?: number };
+  clearHighlights?: boolean | string[];
+  note?: string;
+};
+export type Word = { w: string; start: number; end: number };
+export type Sfx = { t: number; file: string; gain?: number };
+export type Story = {
+  title: string;
+  fps: number;
+  durationSec: number;
+  voice?: string;
+  voiceGain?: number;
+  music?: string;
+  musicGain?: number;
+  basemap: string;
+  reliefImage?: string;
+  beats: Beat[];
+  words?: Word[];
+  sfx?: Sfx[];
+  showCaptions?: boolean;
+};
