@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, staticFile } from "remotion";
-import { camTransform, CamState, Geo, H, project, toScreen, W } from "./geo";
+import { camTransform, CamState, Geo, project, toScreen } from "./geo";
 import type { Highlight } from "./types";
 import { SERIF } from "./fonts";
 const OCEAN = "#1E4E79", OCEAN_DEEP = "#0D253F", SHALLOW = "#38BDF8", LAND = "#C5B38A", BORDER = "#5A4A32";
@@ -11,6 +11,7 @@ const regionMatches = (r: Geo["regions"][number], h: Highlight) => {
   return h.match.some((m) => m.toLowerCase() === v.toLowerCase());
 };
 export const MapLayer: React.FC<Props> = ({ geo, cam, highlights }) => {
+  const { w: W, h: H } = cam;
   const vx = cam.cx - W / 2 / cam.z, vy = cam.cy - (H * 0.46) / cam.z, vw = W / cam.z, vh = H / cam.z;
   const lit = highlights.map(({ h, t }) => ({ h, regs: geo.regions.filter((r) => regionMatches(r, h)), appear: interpolate(t, [0, 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }));
   return (
@@ -33,7 +34,7 @@ export const MapLayer: React.FC<Props> = ({ geo, cam, highlights }) => {
         <radialGradient id="vignette" cx="50%" cy="45%" r="72%"><stop offset="58%" stopColor="#091A2C" stopOpacity={0} /><stop offset="100%" stopColor="#091A2C" stopOpacity={0.48} /></radialGradient>
       </defs>
       <rect width={W} height={H} fill="#071e36" /><g transform={camTransform(cam)}><image href={staticFile("basemap/sat/0_0.jpg")} x={-540} y={-540} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/0_1.jpg")} x={-270} y={-540} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/0_2.jpg")} x={0} y={-540} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/0_3.jpg")} x={270} y={-540} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/1_0.jpg")} x={-540} y={-270} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/1_1.jpg")} x={-270} y={-270} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/1_2.jpg")} x={0} y={-270} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/1_3.jpg")} x={270} y={-270} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/2_0.jpg")} x={-540} y={0} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/2_1.jpg")} x={-270} y={0} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/2_2.jpg")} x={0} y={0} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/2_3.jpg")} x={270} y={0} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/3_0.jpg")} x={-540} y={270} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/3_1.jpg")} x={-270} y={270} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/3_2.jpg")} x={0} y={270} width={270} height={270} preserveAspectRatio="none" /><image href={staticFile("basemap/sat/3_3.jpg")} x={270} y={270} width={270} height={270} preserveAspectRatio="none" /></g>
-      <g stroke="#7DD3FC" strokeOpacity={0.12} strokeWidth={1}>{[180, 360, 540, 720, 900].map((gx) => <line key={gx} x1={gx} y1={0} x2={gx} y2={H} />)}{[320, 640, 960, 1280, 1600].map((gy) => <line key={gy} x1={0} y1={gy} x2={W} y2={gy} />)}</g>
+      <g stroke="#7DD3FC" strokeOpacity={0.12} strokeWidth={1}>{[1, 2, 3, 4, 5].map((i) => (i * W) / 6).map((gx) => <line key={gx} x1={gx} y1={0} x2={gx} y2={H} />)}{[1, 2, 3, 4, 5].map((i) => (i * H) / 6).map((gy) => <line key={gy} x1={0} y1={gy} x2={W} y2={gy} />)}</g>
       <g filter="url(#coast)"><g transform={camTransform(cam)}><path d={geo.landD} fill="#4ce6ff" fillOpacity={0.08} stroke="#4ce6ff" strokeWidth={4} vectorEffect="non-scaling-stroke" /></g></g>
       <g transform={camTransform(cam)}>
         <g clipPath="url(#landClip)">{lit.map(({ h, regs, appear }, i) => <g key={i} opacity={appear} filter="url(#relief)">{regs.map((r, j) => <path key={j} d={r.d} fill={h.fill} />)}</g>)}</g>
@@ -46,6 +47,7 @@ export const MapLayer: React.FC<Props> = ({ geo, cam, highlights }) => {
   );
 };
 export const MapLabels: React.FC<Props> = ({ geo, cam, highlights }) => {
+  const { w: W, h: H } = cam;
   const lit = highlights.map(({ h, t }) => ({ h, regs: geo.regions.filter((r) => regionMatches(r, h)), appear: interpolate(t, [0, 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), t }));
   return (
     <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>

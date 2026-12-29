@@ -31,12 +31,65 @@ export type Pin = {
   t?: number;
   size?: number;
   labelSide?: "left" | "right" | "top" | "bottom";
+  icon?: PropIcon;
+};
+export type PropIcon = "battle";
+export type Costume = {
+  skin?: string;
+  coat: string;
+  vest?: string;
+  sash?: string;
+  belt?: string;
+  hat?: "none" | "bicorne" | "tricorne" | "crown" | "tophat" | "shako" | "turban" | "roman" | "fez" | "pickelhaube" | "kepi" | "viking" | "cap" | "wig" | "laurel" | "headscarf" | "pith";
+  hatColor?: string;
+  plume?: string;
+  hair?: "none" | "short" | "long" | "curly" | "bun" | "wig";
+  hairColor?: string;
+  beard?: "none" | "full" | "moustache" | "goatee";
+  beardColor?: string;
+  epaulets?: boolean;
+  collar?: "none" | "cravat" | "ruff" | "tie";
+};
+export type Badge = {
+  role: "attacker" | "defender";
+  flagPrimaryColor: string;
+  flagSecondaryColor?: string;
+  flagSymbol?: string;
+  isLeader?: boolean;
+  portrait?: string; // path di dalam public/, mis. "portraits/kubilai.png"
+};
+export type CastMember = { name: string; costume: Costume; badge?: Badge };
+export type Pose = "idle" | "wave" | "point" | "cheer" | "shock" | "hold" | "fight" | "sad" | "shrug" | "think" | "give";
+export type Expr = "smile" | "grin" | "open" | "shock" | "jawdrop" | "sad" | "angry" | "dead" | "smug" | "worried";
+export type HoldItem = "none" | "sword" | "scroll" | "moneybag" | "baguette" | "flag" | "musket" | "spear" | "map" | "crown" | "goblet" | "briefcase" | "torch" | "dagger" | "pointer" | "coin" | "letter";
+export type CharacterInBeat = {
+  id: string; // kunci di story.cast
+  at?: LonLat; // mode map
+  x?: number; // mode scene: 0..1
+  y?: number; // mode scene: garis tanah, 0..1
+  moveTo?: LonLat; // map: [lon,lat], scene: [x,y]
+  moveStart?: number;
+  moveEnd?: number;
+  hop?: boolean;
+  enter?: number;
+  exit?: number;
+  fall?: number;
+  pose?: Pose;
+  poseAt?: { t: number; pose?: Pose; expr?: Expr; hold?: HoldItem; face?: "left" | "right" | "front" }[];
+  expr?: Expr;
+  face?: "left" | "right" | "front";
+  hold?: HoldItem;
+  holdFlag?: string;
+  tint?: string;
+  size?: number;
+  badge?: Badge; // menimpa badge di cast
 };
 export type Camera = { center: LonLat; zoom: number; move?: number; drift?: number; shake?: number };
 export type Beat = {
   start: number;
   end: number;
-  mode?: "map" | "card";
+  mode?: "map" | "card" | "scene";
+  characters?: CharacterInBeat[];
   camera?: Camera;
   highlights?: Highlight[];
   routes?: Route[];
@@ -52,6 +105,8 @@ export type Word = { w: string; start: number; end: number };
 export type Sfx = { t: number; file: string; gain?: number };
 export type Story = {
   title: string;
+  aspect?: "16:9" | "9:16";
+  cast?: Record<string, CastMember>;
   fps: number;
   durationSec: number;
   voice?: string;
