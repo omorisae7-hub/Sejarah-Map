@@ -40,7 +40,7 @@ export type Costume = {
   vest?: string;
   sash?: string;
   belt?: string;
-  hat?: "none" | "bicorne" | "tricorne" | "crown" | "tophat" | "shako" | "turban" | "roman" | "fez" | "pickelhaube" | "kepi" | "viking" | "cap" | "wig" | "laurel" | "headscarf" | "pith";
+  hat?: "none" | "bicorne" | "tricorne" | "crown" | "tophat" | "shako" | "turban" | "roman" | "fez" | "pickelhaube" | "kepi" | "viking" | "cap" | "wig" | "laurel" | "headscarf" | "pith" | "mongol" | "jamang" | "gelung";
   hatColor?: string;
   plume?: string;
   hair?: "none" | "short" | "long" | "curly" | "bun" | "wig";
@@ -99,6 +99,8 @@ export type Beat = {
   subtitle?: string;
   callout?: { text: string; at?: LonLat; x?: number; y?: number; t?: number };
   clearHighlights?: boolean | string[];
+  env?: "palace" | "throne" | "battlefield" | "city" | "forest" | "beach" | "sea" | "night" | "field" | "tent";
+  bgImage?: string;
   note?: string;
 };
 export type Word = { w: string; start: number; end: number };
@@ -114,7 +116,13 @@ export type Story = {
   music?: string;
   musicGain?: number;
   basemap: string;
+  mapStyle?: "satellite" | "parchment" | "relief"; // default satellite
+  land?: string; // garis pantai, default "basemap/land.geojson"
+  flagZoom?: number; // perbesar PNG bendera di dalam roundel (buang bingkai bawaan)
   reliefImage?: string;
+  reliefBounds?: [number, number, number, number]; // barat, selatan, timur, utara
+  tilt?: number; // derajat kemiringan peta (perspektif)
+  seaLabels?: { text: string; at: LonLat; size?: number; rotate?: number; minZoom?: number; maxZoom?: number }[];
   beats: Beat[];
   words?: Word[];
   sfx?: Sfx[];

@@ -31,6 +31,29 @@ const Hat: React.FC<{ c: Costume }> = ({ c }) => {
   const col = c.hatColor ?? "#1b1b1b";
   const plume = c.plume ?? "#c62828";
   switch (c.hat) {
+    case "mongol": // topi bertepi bulu
+      return (
+        <g stroke={INK} strokeWidth={OUT} strokeLinejoin="round">
+          <path d="M 66 52 Q 72 -6 120 -14 Q 168 -6 174 52 Z" fill={c.hatColor ?? "#1f3552"} />
+          <path d="M 46 56 Q 120 24 194 56 L 188 74 Q 120 50 52 74 Z" fill="#6b4a2f" />
+          <circle cx={120} cy={-16} r={10} fill="#c62828" />
+        </g>
+      );
+    case "jamang": // mahkota/jamang emas Jawa (ilustratif)
+      return (
+        <g stroke={INK} strokeWidth={OUT} strokeLinejoin="round">
+          <circle cx={120} cy={2} r={26} fill={c.hairColor ?? "#161616"} />
+          <path d="M 62 58 L 70 30 L 92 38 L 120 6 L 148 38 L 170 30 L 178 58 Q 120 42 62 58 Z" fill="#F2C230" />
+          <circle cx={120} cy={36} r={8} fill="#c62828" />
+        </g>
+      );
+    case "gelung": // sanggul dengan ikat kain (ilustratif)
+      return (
+        <g stroke={INK} strokeWidth={OUT} strokeLinejoin="round">
+          <circle cx={120} cy={8} r={28} fill={c.hairColor ?? "#161616"} />
+          <path d="M 60 62 Q 120 22 180 62 L 176 74 Q 120 46 64 74 Z" fill={c.hatColor ?? "#8b1e1e"} />
+        </g>
+      );
     case "bicorne":
       return (
         <g>

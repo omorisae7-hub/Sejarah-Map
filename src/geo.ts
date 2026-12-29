@@ -17,8 +17,8 @@ const fixWinding = (geom: any) => {
 export type Region = { name: string; subj: string; partof: string; d: string; centroid: [number, number] };
 export type Geo = { landD: string; regions: Region[] };
 const cache: Record<string, Promise<Geo>> = {};
-const load = (basemap: string): Promise<Geo> => cache[basemap] ??= (async () => {
-  const [land, borders] = await Promise.all([fetch(staticFile("basemap/land.geojson")).then((r) => r.json()), fetch(staticFile(basemap)).then((r) => r.json())]);
+const load = (basemap: string, landFile: string): Promise<Geo> => cache[`${basemap}|${landFile}`] ??= (async () => {
+  const [land, borders] = await Promise.all([fetch(staticFile(landFile)).then((r) => r.json()), fetch(staticFile(basemap)).then((r) => r.json())]);
   const landD = (land.features ?? [land]).map((f: any) => pathGen({ ...f, geometry: fixWinding(f.geometry) }) ?? "").join(" ");
   const regions: Region[] = (borders.features ?? []).filter((f: any) => f.geometry).map((f: any) => {
     const fixed = { ...f, geometry: fixWinding(f.geometry) };
@@ -26,10 +26,10 @@ const load = (basemap: string): Promise<Geo> => cache[basemap] ??= (async () => 
   });
   return { landD, regions };
 })();
-export const useGeo = (basemap: string): Geo | null => {
+export const useGeo = (basemap: string, landFile = "basemap/land.geojson"): Geo | null => {
   const [geo, setGeo] = useState<Geo | null>(null);
   const [handle] = useState(() => delayRender("Loading map"));
-  useEffect(() => { load(basemap).then((g) => { setGeo(g); continueRender(handle); }).catch((e) => cancelRender(e)); }, [basemap, handle]);
+  useEffect(() => { load(basemap, landFile).then((g) => { setGeo(g); continueRender(handle); }).catch((e) => cancelRender(e)); }, [basemap, landFile, handle]);
   return geo;
 };
 export type Size = { w: number; h: number };
