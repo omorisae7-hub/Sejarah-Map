@@ -200,7 +200,7 @@ export const MapVideo: React.FC<{ story: Story }> = ({ story }) => {
           if (tIn < (p.t ?? 0)) return null;
           const [x, y] = geoToScreen(cam!, p.at), s = spring({ frame: (tIn - (p.t ?? 0)) * fps, fps, config: { damping: 10, stiffness: 180 } }) * (p.size ?? 1);
           const localFrame = Math.max(0, Math.round((tIn - (p.t ?? 0)) * fps));
-          const label = p.label && <text x={18} y={p.icon ? 40 : 8} fontFamily={SERIF} fontWeight={800} fontSize={36} fill="#FFFFFF" stroke="#0F172A" strokeWidth={7} paintOrder="stroke">{p.label}</text>;
+          const side = p.labelSide ?? "right", label = p.label && <text x={side === "left" ? -18 : side === "right" ? 18 : 0} y={p.icon ? 40 : side === "bottom" ? 42 : side === "top" ? -20 : 8} textAnchor={side === "left" ? "end" : side === "right" ? "start" : "middle"} fontFamily={SERIF} fontWeight={800} fontSize={36} fill="#FFFFFF" stroke="#0F172A" strokeWidth={7} paintOrder="stroke">{p.label}</text>;
           // Ikon mengatur pop-in sendiri, jadi tidak diberi skala spring.
           if (p.icon) return <g key={i} transform={`translate(${x} ${y})`}><g transform={`scale(${p.size ?? 1})`}><Icon icon={p.icon} frame={localFrame} /></g>{label}</g>;
           return <g key={i} transform={`translate(${x} ${y}) scale(${s})`}><circle r={9} fill="#FACC15" stroke="#0F172A" strokeWidth={4} />{label}</g>;
