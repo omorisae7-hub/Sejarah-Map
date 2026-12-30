@@ -24,6 +24,7 @@ export type Route = {
   roundelFlag?: string;
   roundelSize?: number;
   roundelCount?: number;
+  shipScale?: number; // default 0.65
 };
 export type Pin = {
   at: LonLat;
@@ -56,6 +57,7 @@ export type Badge = {
   flagSecondaryColor?: string;
   flagSymbol?: string;
   isLeader?: boolean;
+  fullImage?: boolean; // portrait sudah berupa badge utuh (PNG transparan)
   portrait?: string; // path di dalam public/, mis. "portraits/kubilai.png"
 };
 export type CastMember = { name: string; costume: Costume; badge?: Badge };
@@ -127,4 +129,6 @@ export type Story = {
   words?: Word[];
   sfx?: Sfx[];
   showCaptions?: boolean;
+  reliefDetail?: { src: string; bounds: [number, number, number, number] }; // tekstur tajam di atas peta dasar
+  duels?: { t: number; dur: number; left: string; right: string }[]; // adu pedang layar penuh, nama = berkas di flags/
 };

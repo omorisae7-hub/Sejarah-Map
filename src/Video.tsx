@@ -5,6 +5,7 @@ import { cameraAt, CamState, geoToScreen, project, toScreen, useGeo } from "./ge
 import { MapLabels, MapLayer } from "./MapLayer";
 import { Chibi } from "./Chibi";
 import { Icon } from "./Props";
+import { Duel } from "./Duel";
 import { SceneBg } from "./SceneBg";
 import type { Badge, Beat, CastMember, CharacterInBeat, Highlight, LonLat, Story } from "./types";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -51,9 +52,9 @@ const RouteView: React.FC<{ r: NonNullable<Beat["routes"]>[number]; tIn: number;
       <polygon points="0,0 -20,-11 -15,0 -20,11" fill={color} stroke="#141414" strokeWidth={2} transform={`translate(${hx} ${hy}) rotate(${(ang * 180) / Math.PI})`} />
       {r.kind === "ship" || r.kind === "trade"
         ? Array.from({ length: n }).map((_, k) => {
-            const pk = Math.max(0, p - k * 0.045), [sx, sy] = qPoint(a, c, b, pk), sang = qTangent(a, c, b, Math.min(0.999, pk));
+            const gap = r.shipScale ? (76 * r.shipScale) / Math.max(1, Math.hypot(c[0] - a[0], c[1] - a[1]) + Math.hypot(b[0] - c[0], b[1] - c[1])) : 0.045, pk = Math.max(0, p - k * gap), [sx, sy] = qPoint(a, c, b, pk), sang = qTangent(a, c, b, Math.min(0.999, pk));
             return (
-              <g key={k} transform={`translate(${sx} ${sy}) rotate(${(sang * 180) / Math.PI}) scale(0.65)`}>
+              <g key={k} transform={`translate(${sx} ${sy}) rotate(${(sang * 180) / Math.PI}) scale(${r.shipScale ?? 0.65})`}>
                 <polygon points="34,0 12,-14 -28,-12 -34,0 -28,12 12,14" fill="#7C4A21" stroke="#141414" strokeWidth={2.5} />
                 {r.sailFlag && <RoundelBadge x={-2} y={0} flag={r.sailFlag} color={color} r={12} zoom={flagZoom} id={`ship-${idx}-${k}`} />}
               </g>
@@ -136,8 +137,13 @@ const CharacterView: React.FC<{ c: CharacterInBeat; member: CastMember; cam?: Ca
     y = (ay + ((c.moveTo?.[1] ?? ay) - ay) * p) * size.h;
   }
   if (p > 0 && p < 1 && c.hop !== false) y -= Math.abs(Math.sin(tIn * 9)) * 18;
-  const pop = spring({ frame: (tIn - enter) * fps, fps, config: { damping: 11, stiffness: 170 } }) * (c.size ?? 1);
+  const pop = (enter < 0 ? 1 : spring({ frame: (tIn - enter) * fps, fps, config: { damping: 11, stiffness: 170 } })) * (c.size ?? 1);
   const tilt = c.fall === undefined ? 0 : interpolate(tIn, [c.fall, c.fall + 0.4], [0, 90], clamp);
+  // Portrait yang sudah berupa badge utuh: tampilkan apa adanya (ujung tiang = titik posisi).
+  if (badge?.fullImage) {
+    const w = cam ? 300 : 500, h = w * 4 / 3;
+    return <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${pop})`}><image href={staticFile(badge.portrait ?? `portraits/${c.id}.png`)} x={-w / 2} y={-h * 0.9818} width={w} height={h} /></g>;
+  }
   // Mode map: perisai jika ada badge atau berkas potret; mode scene: selalu Chibi.
   if (cam && (badge || portrait)) {
     const b: Badge = badge ?? { role: "attacker", flagPrimaryColor: "#8B1E1E" };
@@ -159,7 +165,7 @@ const Captions: React.FC<{ story: Story; t: number }> = ({ story, t }) => {
   words.forEach((w, i) => {
     cur.push(w);
     const next = words[i + 1], pause = next ? next.start - w.end > 0.25 : true;
-    if (cur.length >= 3 || pause || /[.,!?;:]$/.test(w.w)) { chunks.push({ ws: cur, start: cur[0].start, end: next ? Math.min(next.start, w.end + 0.4) : w.end + 0.5 }); cur = []; }
+    if (cur.length >= 3 || (next && [...cur, next].map((x) => x.w).join(" ").length > 20) || pause || /[.,!?;:]$/.test(w.w)) { chunks.push({ ws: cur, start: cur[0].start, end: next ? Math.min(next.start, w.end + 0.4) : w.end + 0.5 }); cur = []; }
   });
   const ch = chunks.find((c) => t >= c.start && t < c.end);
   if (!ch) return null;
@@ -175,14 +181,14 @@ const Captions: React.FC<{ story: Story; t: number }> = ({ story, t }) => {
   );
 };
 export const MapVideo: React.FC<{ story: Story }> = ({ story }) => {
-  const frame = useCurrentFrame(), { fps, width, height } = useVideoConfig(), size = { w: width, h: height }, t = frame / fps, geo = useGeo(story.basemap, story.land), beats = story.beats, idx = beatAt(beats, t), flags = [...new Set(beats.flatMap((b) => (b.routes ?? []).flatMap((r) => [r.roundelFlag, r.sailFlag])).filter(Boolean))].map((f) => `flags/${f}.png`), beat = beats[idx], tIn = t - beat.start, len = beat.end - beat.start;
+  const frame = useCurrentFrame(), { fps, width, height } = useVideoConfig(), size = { w: width, h: height }, t = frame / fps, geo = useGeo(story.basemap, story.land), beats = story.beats, idx = beatAt(beats, t), flags = [...new Set(beats.flatMap((b) => (b.routes ?? []).flatMap((r) => [r.roundelFlag, r.sailFlag])).filter(Boolean))].concat((story.duels ?? []).flatMap((d) => [d.left, d.right])).map((f) => `flags/${f}.png`).concat(Object.entries(story.cast ?? {}).filter(([, m]) => m.badge?.fullImage).map(([id, m]) => m.badge!.portrait ?? `portraits/${id}.png`)), beat = beats[idx], tIn = t - beat.start, len = beat.end - beat.start;
   usePreload(flags);
   let cam: CamState | undefined;
   if ((beat.mode ?? "map") === "map" && geo) cam = cameraAt(prevMapCamera(beats, idx), beat.camera ?? prevMapCamera(beats, idx) ?? { center: [110, -5] as LonLat, zoom: 5 }, tIn, len, frame, size);
   return (
     <AbsoluteFill style={{ backgroundColor: "#0D253F", overflow: "hidden" }}>
       <AbsoluteFill style={story.tilt ? { transform: `perspective(2600px) rotateX(${story.tilt}deg) scale(1.24)`, transformOrigin: "50% 50%" } : undefined}>
-      {geo && cam && <MapLayer relief={story.mapStyle === "relief" && story.reliefImage && story.reliefBounds ? { src: story.reliefImage, bounds: story.reliefBounds } : undefined} parchment={story.mapStyle === "parchment"} geo={geo} cam={cam} highlights={activeHighlights(beats, idx, t)} />}
+      {geo && cam && <MapLayer detail={story.reliefDetail} relief={story.mapStyle === "relief" && story.reliefImage && story.reliefBounds ? { src: story.reliefImage, bounds: story.reliefBounds } : undefined} parchment={story.mapStyle === "parchment"} geo={geo} cam={cam} highlights={activeHighlights(beats, idx, t)} />}
       {beat.mode === "scene" && <SceneBg env={beat.env} bgImage={beat.bgImage} />}
       {cam && (story.seaLabels ?? []).filter((l) => cam!.z >= (l.minZoom ?? 0) && cam!.z <= (l.maxZoom ?? 1e9)).map((l, i) => {
         const [x, y] = geoToScreen(cam!, l.at);
@@ -206,6 +212,7 @@ export const MapVideo: React.FC<{ story: Story }> = ({ story }) => {
       </svg>
       {geo && cam && <MapLabels geo={geo} cam={cam} highlights={activeHighlights(beats, idx, t)} />}
       </AbsoluteFill>
+      {(story.duels ?? []).map((d, i) => <Duel key={i} u={t - d.t} dur={d.dur} left={d.left} right={d.right} />)}
       {(beat.year || beat.title) && (
         <div style={{ position: "absolute", top: height > width ? 90 : 40, left: "50%", transform: "translateX(-50%)", background: "rgba(15, 20, 30, 0.82)", borderBottom: "4px solid #D4AF37", borderRadius: 10, padding: "16px 36px", textAlign: "center", boxShadow: "0 12px 30px rgba(0,0,0,0.45)" }}>
           {beat.year && <div style={{ fontFamily: SERIF, fontWeight: 900, fontSize: 54, color: "#FACC15", letterSpacing: 2 }}>{beat.year}</div>}

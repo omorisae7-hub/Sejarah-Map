@@ -4,13 +4,14 @@ import { camTransform, CamState, Geo, project, toScreen } from "./geo";
 import type { Highlight } from "./types";
 import { SERIF } from "./fonts";
 const OCEAN = "#1E4E79", OCEAN_DEEP = "#0D253F", SHALLOW = "#38BDF8", LAND = "#C5B38A", BORDER = "#5A4A32";
-type Props = { geo: Geo; cam: CamState; highlights: { h: Highlight; t: number }[]; parchment?: boolean; relief?: { src: string; bounds: [number, number, number, number] } };
+type Props = { geo: Geo; cam: CamState; highlights: { h: Highlight; t: number }[]; parchment?: boolean; relief?: { src: string; bounds: [number, number, number, number] }; detail?: { src: string; bounds: [number, number, number, number] } };
 const regionMatches = (r: Geo["regions"][number], h: Highlight) => {
   const key = h.by ?? "NAME";
   const v = key === "SUBJECTO" ? r.subj : key === "PARTOF" ? r.partof : r.name;
   return h.match.some((m) => m.toLowerCase() === v.toLowerCase());
 };
-export const MapLayer: React.FC<Props> = ({ geo, cam, highlights, parchment, relief }) => {
+export const MapLayer: React.FC<Props> = ({ geo, cam, highlights, parchment, relief, detail }) => {
+  const dnw = detail && project([detail.bounds[0], detail.bounds[3]]), dse = detail && project([detail.bounds[2], detail.bounds[1]]);
   const nw = relief && project([relief.bounds[0], relief.bounds[3]]), se = relief && project([relief.bounds[2], relief.bounds[1]]);
   const { w: W, h: H } = cam;
   const vx = cam.cx - W / 2 / cam.z, vy = cam.cy - (H * 0.46) / cam.z, vw = W / cam.z, vh = H / cam.z;
@@ -21,6 +22,11 @@ export const MapLayer: React.FC<Props> = ({ geo, cam, highlights, parchment, rel
     {relief && nw && se && (
       <AbsoluteFill style={{ backgroundColor: "#113756" }}>
         <Img src={staticFile(relief.src)} style={{ position: "absolute", left: toScreen(cam, nw)[0], top: toScreen(cam, nw)[1], width: (se[0] - nw[0]) * cam.z, height: (se[1] - nw[1]) * cam.z, maxWidth: "none" }} />
+      </AbsoluteFill>
+    )}
+    {detail && dnw && dse && cam.z >= 20 && (
+      <AbsoluteFill>
+        <Img src={staticFile(detail.src)} style={{ position: "absolute", left: toScreen(cam, dnw)[0], top: toScreen(cam, dnw)[1], width: (dse[0] - dnw[0]) * cam.z, height: (dse[1] - dnw[1]) * cam.z, maxWidth: "none", opacity: Math.min(1, (cam.z - 20) / 15) }} />
       </AbsoluteFill>
     )}
     <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
