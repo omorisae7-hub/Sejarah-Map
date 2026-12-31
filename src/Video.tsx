@@ -5,6 +5,7 @@ import { cameraAt, CamState, geoToScreen, project, toScreen, useGeo } from "./ge
 import { MapLabels, MapLayer } from "./MapLayer";
 import { Chibi } from "./Chibi";
 import { Icon } from "./Props";
+import { GlobalLayer, keyCamera } from "./Global";
 import { Duel } from "./Duel";
 import { SceneBg } from "./SceneBg";
 import type { Badge, Beat, CastMember, CharacterInBeat, Highlight, LonLat, Story } from "./types";
@@ -181,16 +182,17 @@ const Captions: React.FC<{ story: Story; t: number }> = ({ story, t }) => {
   );
 };
 export const MapVideo: React.FC<{ story: Story }> = ({ story }) => {
-  const frame = useCurrentFrame(), { fps, width, height } = useVideoConfig(), size = { w: width, h: height }, t = frame / fps, geo = useGeo(story.basemap, story.land), beats = story.beats, idx = beatAt(beats, t), flags = [...new Set(beats.flatMap((b) => (b.routes ?? []).flatMap((r) => [r.roundelFlag, r.sailFlag])).filter(Boolean))].concat((story.duels ?? []).flatMap((d) => [d.left, d.right])).map((f) => `flags/${f}.png`).concat(Object.entries(story.cast ?? {}).filter(([, m]) => m.badge?.fullImage).map(([id, m]) => m.badge!.portrait ?? `portraits/${id}.png`)), beat = beats[idx], tIn = t - beat.start, len = beat.end - beat.start;
+  const frame = useCurrentFrame(), { fps, width, height } = useVideoConfig(), size = { w: width, h: height }, t = frame / fps, geo = useGeo(story.basemap, story.land), beats = story.beats, idx = beatAt(beats, t), flags = [...new Set(beats.flatMap((b) => (b.routes ?? []).flatMap((r) => [r.roundelFlag, r.sailFlag])).filter(Boolean))].concat((story.duels ?? []).flatMap((d) => [d.left, d.right])).map((f) => `flags/${f}.png`).concat((story.actors ?? []).map((a) => `portraits/${a.id}.png`)).concat(story.fleets ? ["ships/jung.png"] : [], story.banners ? ["yuan", "majapahit", "kediri", "putih", "jabat"].map((n) => `panji/${n}.png`) : []).concat(Object.entries(story.cast ?? {}).filter(([, m]) => m.badge?.fullImage).map(([id, m]) => m.badge!.portrait ?? `portraits/${id}.png`)), beat = beats[idx], tIn = t - beat.start, len = beat.end - beat.start;
   usePreload(flags);
   let cam: CamState | undefined;
-  if ((beat.mode ?? "map") === "map" && geo) cam = cameraAt(prevMapCamera(beats, idx), beat.camera ?? prevMapCamera(beats, idx) ?? { center: [110, -5] as LonLat, zoom: 5 }, tIn, len, frame, size);
+  if (story.camKeys && geo) cam = keyCamera(story.camKeys, t, size);
+  else if ((beat.mode ?? "map") === "map" && geo) cam = cameraAt(prevMapCamera(beats, idx), beat.camera ?? prevMapCamera(beats, idx) ?? { center: [110, -5] as LonLat, zoom: 5 }, tIn, len, frame, size);
   return (
     <AbsoluteFill style={{ backgroundColor: "#0D253F", overflow: "hidden" }}>
       <AbsoluteFill style={story.tilt ? { transform: `perspective(2600px) rotateX(${story.tilt}deg) scale(1.24)`, transformOrigin: "50% 50%" } : undefined}>
       {geo && cam && <MapLayer detail={story.reliefDetail} relief={story.mapStyle === "relief" && story.reliefImage && story.reliefBounds ? { src: story.reliefImage, bounds: story.reliefBounds } : undefined} parchment={story.mapStyle === "parchment"} geo={geo} cam={cam} highlights={activeHighlights(beats, idx, t)} />}
       {beat.mode === "scene" && <SceneBg env={beat.env} bgImage={beat.bgImage} />}
-      {cam && (story.seaLabels ?? []).filter((l) => cam!.z >= (l.minZoom ?? 0) && cam!.z <= (l.maxZoom ?? 1e9)).map((l, i) => {
+      {cam && (story.seaLabels ?? []).filter((l) => cam!.z >= (l.minZoom ?? 0) && cam!.z <= (l.maxZoom ?? 1e9) && t < (l.to ?? 1e9)).map((l, i) => {
         const [x, y] = geoToScreen(cam!, l.at);
         return <div key={i} style={{ position: "absolute", left: x, top: y, transform: `translate(-50%, -50%) rotate(${l.rotate ?? 0}deg)`, whiteSpace: "pre", textAlign: "center", fontFamily: "sans-serif", fontWeight: 600, fontSize: l.size ?? 30, letterSpacing: "0.4em", color: "#7EF0FF", textShadow: "0 2px 6px rgba(0,20,40,0.8)" }}>{l.text}</div>;
       })}
@@ -209,6 +211,7 @@ export const MapVideo: React.FC<{ story: Story }> = ({ story }) => {
           const member = story.cast?.[c.id];
           return member ? <CharacterView key={`${idx}-${c.id}-${i}`} uid={`${idx}-${i}`} c={c} member={member} cam={cam} size={size} tIn={tIn} /> : null;
         })}
+        {cam && <GlobalLayer story={story} t={t} cam={cam} />}
       </svg>
       {geo && cam && <MapLabels geo={geo} cam={cam} highlights={activeHighlights(beats, idx, t)} />}
       </AbsoluteFill>

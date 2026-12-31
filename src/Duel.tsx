@@ -4,7 +4,7 @@ import { AbsoluteFill, Easing, interpolate, staticFile } from "remotion";
 const C = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const INK = "#161616";
 
-const Sword = () => (
+export const Sword = () => (
   <g stroke={INK} strokeWidth={5} strokeLinejoin="round">
     <path d="M 0 -150 L 22 -112 L 17 46 L -17 46 L -22 -112 Z" fill="#AEB4BA" />
     <path d="M 0 -143 L 0 44 L -15 44 L -19 -111 Z" fill="#E3E7EA" stroke="none" />

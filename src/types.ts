@@ -124,11 +124,21 @@ export type Story = {
   reliefImage?: string;
   reliefBounds?: [number, number, number, number]; // barat, selatan, timur, utara
   tilt?: number; // derajat kemiringan peta (perspektif)
-  seaLabels?: { text: string; at: LonLat; size?: number; rotate?: number; minZoom?: number; maxZoom?: number }[];
+  seaLabels?: { to?: number; text: string; at: LonLat; size?: number; rotate?: number; minZoom?: number; maxZoom?: number }[];
   beats: Beat[];
   words?: Word[];
   sfx?: Sfx[];
   showCaptions?: boolean;
   reliefDetail?: { src: string; bounds: [number, number, number, number] }; // tekstur tajam di atas peta dasar
+  camKeys?: { t: number; center: LonLat; zoom: number }[];
+  fleets?: { from?: number; to?: number; ships: { from?: number; to?: number; pts: [number, number, number][] }[] }[]; // [lon, lat, detik]
+  actors?: { id: string; fit?: number; from?: number; to?: number; size?: number; slash?: number; smoke?: number; keys: { t: number; at: LonLat }[] }[];
+  banners?: { rise?: boolean; kind: string; fit?: number; from?: number; to?: number; size?: number; flip?: boolean; white?: number; keys: { t: number; at: LonLat }[] }[];
+  handshakes?: { at: LonLat; from?: number; to?: number }[];
+  glows?: { from?: number; to?: number; label: string; labelAt: LonLat; ring?: LonLat[]; radius?: [number, number] }[];
+  blackouts?: { t: number; half: number }[];
+  marches?: { a: LonLat; via: LonLat; b: LonLat; color: string; t0: number; t1: number; from?: number; to?: number }[];
+  mapPins?: { big?: boolean; at: LonLat; label: string; side?: "left" | "right" | "bottom"; from?: number; to?: number }[];
+  clashes?: { t: number; dur: number; at: LonLat }[];
   duels?: { t: number; dur: number; left: string; right: string }[]; // adu pedang layar penuh, nama = berkas di flags/
 };
